@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Mock Test</title>
+  <style>
+    body{font-family:Arial, sans-serif;background:#f9f9fb;padding:20px}
+    .container{max-width:700px;margin:0 auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+    .question{margin:15px 0;padding:10px;background:#f4f6ff;border-radius:6px}
+    .choices button{display:block;width:100%;margin:6px 0;padding:10px;border:1px solid #ddd;border-radius:5px;cursor:pointer;background:#fff;text-align:left}
+    .choices button.selected{background:#dfe8ff;border-color:#8ea6ff}
+    .footer{display:flex;justify-content:space-between;margin-top:15px}
+    .result{margin-top:20px;padding:15px;background:#eaffea;border:1px solid #b6f0b6;border-radius:6px;font-weight:bold}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mock Test</h1>
+    <p>Total Questions: <span id="totalQ"></span> | Time: <span id="timer"></span></p>
+    <div id="quiz"></div>
+    <div class="footer">
+      <button id="prev">Previous</button>
+      <button id="next">Next</button>
+      <button id="submit">Submit</button>
+    </div>
+    <div id="result"></div>
+  </div>
+
+<script>
+/* ===== CONFIG ===== */
+const timeLimitSeconds = 5*60; // 5 min timer
+const questions = [
+  {text:"2 + 2 = ?", choices:["3","4","5"], correct:1},
+  {text:"Capital of India?", choices:["Mumbai","Delhi","Kolkata"], correct:1},
+  {text:"Which is a programming language?", choices:["HTML","Python","CSS"], correct:1}
+];
+
+/* ===== LOGIC ===== */
+let current=0, answers=Array(questions.length).fill(null), timeLeft=timeLimitSeconds;
+document.getElementById("totalQ").innerText=questions.length;
+const quizDiv=document.getElementById("quiz"), resultDiv=document.getElementById("result");
+
+function showQ(i){
+  const q=questions[i];
+  quizDiv.innerHTML=`<div class="question"><b>Q${i+1}:</b> ${q.text}</div>`;
+  const choiceDiv=document.createElement("div"); choiceDiv.className="choices";
+  q.choices.forEach((c,idx)=>{
+    const btn=document.createElement("button");
+    btn.innerText=c;
+    if(answers[i]===idx) btn.classList.add("selected");
+    btn.onclick=()=>{answers[i]=idx; showQ(i);}
+    choiceDiv.appendChild(btn);
+  });
+  quizDiv.appendChild(choiceDiv);
+}
+showQ(current);
+
+/* navigation */
+document.getElementById("prev").onclick=()=>{if(current>0){current--;showQ(current);}};
+document.getElementById("next").onclick=()=>{if(current<questions.length-1){current++;showQ(current);}};
+document.getElementById("submit").onclick=submit;
+
+function submit(){
+  let score=0;
+  questions.forEach((q,i)=>{if(answers[i]===q.correct)score++;});
+  resultDiv.innerHTML=`<div class="result">You scored ${score} / ${questions.length}</div>`;
+  clearInterval(timer);
+}
+
+/* timer */
+function updateTimer(){
+  if(timeLeft<=0){submit();return;}
+  const m=Math.floor(timeLeft/60), s=timeLeft%60;
+  document.getElementById("timer").innerText=`${m}:${s.toString().padStart(2,"0")}`;
+  timeLeft--;
+}
+updateTimer();
+const timer=setInterval(updateTimer,1000);
+</script>
+</body>
+</html>
